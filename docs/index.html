@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitDesk Spatial — WebXR &amp; PICO WebSpatial Multi-Agent Cockpit</title>
+  <meta name="description" content="Interactive 3D WebXR and PICO WebSpatial AI agent workspace with spatial depth layers, ergonomic arc layouts, live VaR risk stress testing, and CWE code verification.">
+  <style>
+    :root {
+      --bg: #070B14;
+      --surface: rgba(13, 21, 37, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --cyan: #38BDF8;
+      --green: #34D399;
+      --amber: #F59E0B;
+      --violet: #A78BFA;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, -apple-system, sans-serif; min-height: 100vh; overflow-x: hidden; }
+    body {
+      background:
+        radial-gradient(1200px 580px at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(900px 480px at 85% 90%, rgba(167, 139, 250, 0.12), transparent 68%),
+        #070B14;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 20px; border-bottom: 1px solid var(--border); background: rgba(7, 11, 20, 0.92);
+      position: sticky; top: 0; z-index: 40; backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .sub-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); color: #BAE6FD; background: rgba(56,189,248,0.12); font-weight: 600; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8); color: var(--ink); font-size: 12.5px; font-weight: 600; padding: 7px 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.18); }
+    button.primary { background: linear-gradient(135deg, #0284C7, #2563EB); border-color: #38BDF8; color: #fff; }
+    button.tour { background: linear-gradient(135deg, #059669, #0D9488); border-color: #34D399; color: #fff; }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 14px 18px 28px; display: grid; gap: 14px; }
+    .cmd-bar {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .cmd-bar input {
+      width: 100%; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148,163,184,0.28);
+      color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; outline: none;
+    }
+    .cmd-bar input:focus { border-color: var(--cyan); }
+    .presets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 12.5px;
+    }
+    .slider-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); }
+    .slider-group label { display: flex; align-items: center; gap: 6px; }
+    .stage-wrap {
+      position: relative; height: 470px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.28);
+      overflow: hidden; background: #050912; perspective: 1150px; cursor: grab; user-select: none;
+    }
+    .stage-wrap:active { cursor: grabbing; }
+    canvas#spatial-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .spatial-world {
+      position: absolute; inset: 0; transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .spatial-panel {
+      position: absolute; width: 280px; border-radius: 14px; padding: 14px 15px;
+      background: rgba(11, 18, 33, 0.88); border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, border-color 0.3s ease;
+      --xr-background-material: translucent;
+      cursor: pointer;
+    }
+    .spatial-panel.focused {
+      border-color: var(--cyan);
+      box-shadow: 0 28px 65px rgba(56, 189, 248, 0.24), 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .p-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; margin-bottom: 4px; }
+    .p-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: #fff; }
+    .p-summary { font-size: 12px; color: #CBD5E1; line-height: 1.45; margin: 0 0 10px; }
+    .p-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .p-m { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.16); border-radius: 8px; padding: 6px; }
+    .p-m .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .p-m .v { font-size: 12px; font-weight: 700; color: #F8FAFC; margin-top: 2px; word-break: break-word; }
+    .p-pose { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: #7DD3FC; }
+    .hud-overlay {
+      position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; pointer-events: none; font-size: 11.5px; color: #94A3B8; flex-wrap: wrap;
+    }
+    .hud-chip {
+      background: rgba(7, 11, 20, 0.82); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px;
+      pointer-events: auto;
+    }
+    .tour-banner {
+      display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 30;
+      background: rgba(5, 150, 105, 0.94); color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px rgba(0,0,0,0.45); max-width: 92%; text-align: center;
+    }
+    .tour-banner.active { display: block; }
+    .bottom-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.7px; color: #93C5FD; margin: 0 0 8px; }
+    .output-box {
+      background: rgba(2, 6, 23, 0.86); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px;
+      padding: 11px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+      color: #E2E8F0; line-height: 1.5; white-space: pre-wrap; min-height: 92px;
+    }
+    .log-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 140px; overflow-y: auto; font-size: 12px; }
+    .log-list li { padding: 6px 8px; border-radius: 6px; background: rgba(15, 23, 42, 0.75); border-left: 3px solid var(--cyan); color: #CBD5E1; }
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+      .stage-wrap { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>OrbitDesk Spatial</span>
+      <span class="sub-pill">PICO WebSpatial + WebXR · 90Hz Ergonomic Arc</span>
+    </div>
+    <div class="hdr-actions">
+      <button id="btn-tour" class="tour" type="button">▶ 90s Judge Demo Tour</button>
+      <button id="btn-xr" class="primary" type="button">Enter WebXR / PICO Mode</button>
+      <button id="btn-reset-cam" type="button">Reset Camera</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="cmd-bar">
+      <input id="spatial-prompt" type="text" placeholder="Command your spatial cockpit (e.g. 'Stress-test portfolio risk VaR under shock', 'Dock Code Lens and verify CWE patch', 'Switch to seated stack')...">
+      <button id="btn-run-prompt" class="primary" type="button">Dispatch Agent</button>
+    </section>
+
+    <section class="controls-row">
+      <div class="presets">
+        <button data-preset="arc-cockpit" type="button">110° Spatial Arc</button>
+        <button data-preset="focus-risk" type="button">Focus Risk Cube (VaR Shock)</button>
+        <button data-preset="audit-code" type="button">Dock Code Lens (CWE Check)</button>
+        <button data-preset="stack-briefing" type="button">Seated 2×2 Stack</button>
+      </div>
+      <div class="slider-group">
+        <label>Spatial Depth (<code>--xr-back</code>): <input id="depth-slider" type="range" min="0.6" max="1.8" step="0.1" value="1.0"><strong id="depth-val">1.0×</strong></label>
+        <span id="xr-status-badge" class="sub-pill">WebXR Ready · Desktop 3D Fallback Active</span>
+      </div>
+    </section>
+
+    <section id="stage-wrap" class="stage-wrap" aria-label="Interactive 3D Spatial Cockpit">
+      <canvas id="spatial-bg"></canvas>
+      <div id="tour-banner" class="tour-banner"></div>
+      <div id="spatial-world" class="spatial-world" enable-xr></div>
+      <div class="hud-overlay">
+        <span class="hud-chip">Drag stage to orbit 3D view · Click any floating panel to pull it to 1.24m gaze focus</span>
+        <span id="cam-readout" class="hud-chip">Camera Yaw: 0° · Pitch: -4° · Panels: 4 Active</span>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <h2>Active Spatial Agent Verdict &amp; Deterministic Compute Output</h2>
+        <div id="agent-output" class="output-box">Ready. Select a workflow preset, click any floating spatial panel, or launch the 90s Judge Demo Tour.</div>
+      </div>
+      <div class="card">
+        <h2>Spatial Orchestration Audit Trail</h2>
+        <ul id="audit-log" class="log-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js?v=1"></script>
+</body>
+</html>

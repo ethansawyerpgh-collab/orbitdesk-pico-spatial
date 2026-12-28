@@ -1,0 +1,19 @@
+{
+  "appName": "OrbitDesk Spatial",
+  "appId": "com.sawyerdigital.orbitdesk.spatial",
+  "version": "1.0.0",
+  "targetRuntime": "PICO WebSpatial SDK / WebXR",
+  "startUrl": "https://ethansawyerpgh-collab.github.io/orbitdesk-pico-spatial/",
+  "spatial": {
+    "defaultSceneMode": "volume-arc",
+    "enableXrCssElevation": true,
+    "preferredRefreshRateHz": 90,
+    "initialFocalDistanceMeters": 1.75,
+    "handTracking": true,
+    "gazeFallback": true
+  },
+  "emulator": {
+    "recommendedDevice": "PICO Space Pro / PICO 4 Ultra Emulator",
+    "headlessVerificationUrl": "https://ethansawyerpgh-collab.github.io/orbitdesk-pico-spatial/"
+  }
+}

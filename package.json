@@ -1,0 +1,20 @@
+{
+  "name": "orbitdesk-pico-spatial",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OrbitDesk Spatial — WebXR + PICO WebSpatial 3D AI Multi-Agent Command Cockpit built for the $66,000+ Build with AI - PICO Space Program Hackathon.",
+  "scripts": {
+    "test": "node --test test/spatial-agent.test.mjs"
+  },
+  "keywords": [
+    "pico",
+    "webxr",
+    "webspatial",
+    "spatial-computing",
+    "ai-agents",
+    "3d-workspace",
+    "hackathon"
+  ],
+  "author": "Ethan Sawyer",
+  "license": "MIT"
+}
