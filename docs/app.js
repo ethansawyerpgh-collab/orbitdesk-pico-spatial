@@ -256,12 +256,13 @@ function renderPanels() {
         const others = PANEL_CATALOG.filter(c => c.id !== state.focusPanelId);
         const oIdx = others.findIndex(c => c.id === p.id);
         const sideSlots = [
-          { x: -410, y: -12, z: -68 },
-          { x: 410, y: -12, z: -68 },
-          { x: 0, y: 178, z: -115 },
+          { x: -415, y: -96, z: -88, s: 0.72 },
+          { x: -415, y: 98, z: -88, s: 0.72 },
+          { x: 415, y: 0, z: -72, s: 0.80 },
         ];
-        const s = sideSlots[oIdx] || { x: tx, y: ty, z: -70 };
+        const s = sideSlots[oIdx] || { x: tx, y: ty, z: -75, s: 0.75 };
         tx = s.x; ty = s.y; tz = s.z;
+        p.pose.scale = s.s;
       }
     } else if (state.layoutMode === 'stack') {
       const stackSlots = [
