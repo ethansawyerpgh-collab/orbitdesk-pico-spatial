@@ -238,11 +238,44 @@ function renderPanels() {
       els.world.appendChild(card);
     }
 
-    const tx = Math.round(p.pose.x * 265);
-    const ty = Math.round(-p.pose.y * 230);
-    const tz = Math.round((1.75 - p.pose.radiusM) * 230 + (p.pose.xrBackPx - 70));
+    let tx = Math.round(p.pose.x * 395);
+    let ty = Math.round(-p.pose.y * 230);
+    let tz = Math.round((1.75 - p.pose.radiusM) * 190 + (p.pose.xrBackPx - 70));
+    if (state.layoutMode === 'arc' && !state.focusPanelId) {
+      const arcSlots = [-415, -142, 142, 415];
+      const arcIdx = PANEL_CATALOG.findIndex(c => c.id === p.id);
+      tx = arcSlots[arcIdx] ?? tx;
+      ty = (arcIdx === 0 || arcIdx === 3) ? 16 : -14;
+      tz = (arcIdx === 0 || arcIdx === 3) ? -28 : 26;
+    } else if (state.focusPanelId) {
+      if (p.focused) {
+        tx = 0;
+        ty = -6;
+        tz = 92;
+      } else {
+        const others = PANEL_CATALOG.filter(c => c.id !== state.focusPanelId);
+        const oIdx = others.findIndex(c => c.id === p.id);
+        const sideSlots = [
+          { x: -410, y: -12, z: -68 },
+          { x: 410, y: -12, z: -68 },
+          { x: 0, y: 178, z: -115 },
+        ];
+        const s = sideSlots[oIdx] || { x: tx, y: ty, z: -70 };
+        tx = s.x; ty = s.y; tz = s.z;
+      }
+    } else if (state.layoutMode === 'stack') {
+      const stackSlots = [
+        { x: -160, y: -102, z: 24 },
+        { x: 160, y: -102, z: 24 },
+        { x: -160, y: 102, z: -12 },
+        { x: 160, y: 102, z: -12 },
+      ];
+      const sIdx = PANEL_CATALOG.findIndex(c => c.id === p.id);
+      const s = stackSlots[sIdx] || { x: tx, y: ty, z: 0 };
+      tx = s.x; ty = s.y; tz = s.z;
+    }
     card.style.setProperty('--xr-back', `${p.pose.xrBackPx}`);
-    card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${p.pose.yawDeg * 0.72}deg) scale(${p.pose.scale})`;
+    card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${p.pose.yawDeg * 0.45}deg) scale(${p.pose.scale})`;
     card.style.opacity = String(p.pose.opacity);
     card.classList.toggle('focused', p.focused);
     const poseEl = card.querySelector('.p-pose');
