@@ -3,6 +3,10 @@
 Built for the **$66,000+ Build with AI — PICO Space Program Hackathon** (WebSpatial / WebXR + Kotlin Native Spatial Shell, zero physical headset required).
 
 - **Live Interactive 3D Cockpit:** https://ethansawyerpgh-collab.github.io/orbitdesk-pico-spatial/
+- **90-Second Demo Video:** https://youtu.be/6a77Sfp4jX4
+- **Signed PICO OS / Android Spatial APK (`v1.0.0`):** https://github.com/ethansawyerpgh-collab/orbitdesk-pico-spatial/releases/download/v1.0.0/OrbitDeskSpatial-v1.0.apk
+- **Devpost Submission:** https://devpost.com/software/orbitdesk-spatial
+- **Commercial WebXR & PICO Spatial Starter Kit:** [Get the turnkey starter kit on Polar.sh](https://buy.polar.sh/polar_cl_eFhJd7TdtyaK2k89MfzSQWbe5BqfxHj14c75J0VLZDy)
 - **License:** MIT
 - **Dependencies:** Zero runtime CDN or npm dependencies (loads instantly inside PICO Emulator, PICO Browser, or desktop Chrome/Edge).
 
